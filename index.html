@@ -28,6 +28,20 @@ if (tg) {
 // On phones (outside Telegram) go full screen on the first touch, so the browser bar
 // doesn't take space, and keep the screen sideways for landscape games.
 window.gzWantLandscape = false;
+// Phone motion sensor (for tilt steering). iPhones ask for permission on the first touch.
+window.gzAcc = null;
+function gzMotion(e) {
+  var a = e.accelerationIncludingGravity;
+  if (a && a.x != null) window.gzAcc = [a.x, a.y, a.z];
+}
+window.addEventListener("devicemotion", gzMotion);
+function gzAskMotion() {
+  try {
+    if (typeof DeviceMotionEvent !== "undefined" && DeviceMotionEvent.requestPermission)
+      DeviceMotionEvent.requestPermission().then(function (r) { if (r === "granted") window.addEventListener("devicemotion", gzMotion); }).catch(function () {});
+  } catch (e) {}
+}
+document.addEventListener("touchend", gzAskMotion, { once: true });
 function gzApplyOrientation() {
   try {
     if (!screen.orientation || !document.fullscreenElement) return;
