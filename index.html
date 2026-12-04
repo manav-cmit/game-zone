@@ -25,6 +25,26 @@ if (tg) {
   try { tg.requestFullscreen && tg.requestFullscreen(); } catch (e) {}
   try { tg.setHeaderColor && tg.setHeaderColor("#1a1036"); tg.setBackgroundColor && tg.setBackgroundColor("#1a1036"); } catch (e) {}
 }
+// On phones (outside Telegram) go full screen on the first touch, so the browser bar
+// doesn't take space, and keep the screen sideways for landscape games.
+window.gzWantLandscape = false;
+function gzApplyOrientation() {
+  try {
+    if (!screen.orientation || !document.fullscreenElement) return;
+    if (window.gzWantLandscape) screen.orientation.lock("landscape").catch(function () {});
+    else screen.orientation.unlock();
+  } catch (e) {}
+}
+function gzFullscreen() {
+  if (tg && tg.initData) return;
+  var d = document.documentElement;
+  if (!document.fullscreenElement && d.requestFullscreen)
+    d.requestFullscreen({ navigationUI: "hide" }).then(gzApplyOrientation).catch(function () {});
+}
+if (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) {
+  document.addEventListener("touchend", gzFullscreen);
+  document.addEventListener("click", gzFullscreen);
+}
 var buildUrl = "Build";
 var config = {
   dataUrl: buildUrl + "/WebGL.data.unityweb",
