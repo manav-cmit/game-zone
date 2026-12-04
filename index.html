@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Game Zone</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#1a1036;touch-action:none;-webkit-user-select:none;user-select:none}
+#unity-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;background:#1a1036}
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:700 30px system-ui,sans-serif;background:linear-gradient(160deg,#3B5BFF,#7B3BFF 55%,#FF8FC0);z-index:2}
+#loading small{font-weight:500;font-size:15px;opacity:.85;margin-top:8px}
+#bar{width:min(70vw,360px);height:14px;border-radius:7px;background:rgba(255,255,255,.3);margin-top:22px;overflow:hidden}
+#fill{height:100%;width:0;background:#FFD43B;border-radius:7px;transition:width .2s}
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="loading"><div>Game Zone</div><small>3D mini games</small><div id="bar"><div id="fill"></div></div></div>
+<script>
+var tg = window.Telegram && window.Telegram.WebApp;
+if (tg) {
+  try { tg.ready(); tg.expand(); } catch (e) {}
+  try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
+  try { tg.requestFullscreen && tg.requestFullscreen(); } catch (e) {}
+  try { tg.setHeaderColor && tg.setHeaderColor("#1a1036"); tg.setBackgroundColor && tg.setBackgroundColor("#1a1036"); } catch (e) {}
+}
+var buildUrl = "Build";
+var config = {
+  dataUrl: buildUrl + "/WebGL.data.unityweb",
+  frameworkUrl: buildUrl + "/WebGL.framework.js.unityweb",
+  codeUrl: buildUrl + "/WebGL.wasm.unityweb",
+  streamingAssetsUrl: "StreamingAssets",
+  companyName: "GameZone",
+  productName: "Game Zone",
+  productVersion: "1.0",
+  devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+};
+var canvas = document.getElementById("unity-canvas");
+var s = document.createElement("script");
+s.src = buildUrl + "/WebGL.loader.js";
+s.onload = function () {
+  createUnityInstance(canvas, config, function (p) { document.getElementById("fill").style.width = (p * 100) + "%"; })
+    .then(function () { var l = document.getElementById("loading"); if (l) l.remove(); })
+    .catch(function (m) { document.querySelector("#loading small").textContent = "Could not start: " + m; });
+};
+document.body.appendChild(s);
+</script>
+</body>
+</html>
