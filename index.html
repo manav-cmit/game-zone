@@ -68,7 +68,8 @@ var config = {
   companyName: "GameZone",
   productName: "Game Zone",
   productVersion: "1.0",
-  devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+  // phones: 1.5x is still sharp but draws about half the pixels of 2x-3x (much smoother on slow phones)
+  devicePixelRatio: Math.min(window.devicePixelRatio || 1, /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 1.5 : 2)
 };
 var canvas = document.getElementById("unity-canvas");
 var s = document.createElement("script");
